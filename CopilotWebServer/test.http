@@ -1,0 +1,81 @@
+@host = http://localhost:5000
+
+### Health Check
+GET {{host}}/
+
+### Create a session with a specific model
+# @name createSessionWithModel
+POST {{host}}/sessions
+Content-Type: application/json
+
+{
+  "model": "gpt-5",
+  "systemMessage": "You are a concise assistant. Keep replies under 50 words."
+}
+
+### Send a message (replace session ID from createSession response)
+@sessionId = {{createSessionWithModel.response.body.sessionId}}
+
+POST {{host}}/sessions/{{sessionId}}/messages
+Content-Type: application/json
+
+{
+  "prompt": "What is 2+2? Reply in one word."
+}
+
+### Send a follow-up message to the same session
+POST {{host}}/sessions/{{sessionId}}/messages
+Content-Type: application/json
+
+{
+  "prompt": "Now multiply that result by 10."
+}
+
+### List all sessions
+GET {{host}}/sessions
+
+### Delete the session
+DELETE {{host}}/sessions/{{sessionId}}
+
+###############################################
+# Image Generation (requires COPILOT_OPENAI_API_KEY)
+###############################################
+
+### Create a session for image generation
+# @name imageSession
+POST {{host}}/sessions
+Content-Type: application/json
+
+{}
+
+### Generate an image
+@imageSessionId = {{imageSession.response.body.sessionId}}
+
+### Generate a fantasy gamer-like image
+POST {{host}}/sessions/{{imageSessionId}}/images
+Content-Type: application/json
+
+{
+  "prompt": "Fantasy inspired image of a girl in wonder while lost in a forest with lots of wildlife and lush greenery around",
+  "size": "1024x1024"
+}
+
+### Generate a flat cloud icon with a blue and white color palette
+POST {{host}}/sessions/{{imageSessionId}}/images
+Content-Type: application/json
+
+{
+  "prompt": "A minimalist cloud icon, flat vector style, blue and white color palette",
+  "size": "1024x1024"
+}
+
+### Generate an image (wide banner)
+POST {{host}}/sessions/{{imageSessionId}}/images
+Content-Type: application/json
+
+{
+  "prompt": "Wide LinkedIn banner with abstract AI network pattern, modern professional look, dark blue gradient"
+}
+
+### Clean up image session
+DELETE {{host}}/sessions/{{imageSessionId}}
